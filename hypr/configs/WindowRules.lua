@@ -549,6 +549,11 @@ layer_rule({
 	match = { namespace = "rofi" },
 	blur = true,
 })
+-- rofi's layer covers the whole output; blur only its drawn box, not the transparent rest
+layer_rule({
+	match = { namespace = "rofi" },
+	ignore_alpha = 0,
+})
 layer_rule({
 	match = { namespace = "notifications" },
 	blur = true,

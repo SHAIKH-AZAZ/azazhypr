@@ -256,6 +256,14 @@ Item {
                 }
                 IslandButton {
                     anchors.verticalCenter: parent.verticalCenter
+                    visible: row.modelData.known && rowHover.hovered && !row.busy && !row.asking
+                    text: "Forget"
+                    fontSize: Theme.fontCaption + 1
+                    color: Theme.red
+                    onClicked: Network.forget(row.modelData)
+                }
+                IslandButton {
+                    anchors.verticalCenter: parent.verticalCenter
                     visible: row.modelData.active
                     icon: "close"
                     iconSize: 11

@@ -63,6 +63,13 @@ Item {
                 onClicked: NightLight.toggle()
             }
             QuickToggle {
+                icon: "gamepad"
+                label: "Game"
+                checked: GameMode.active
+                tint: Theme.red
+                onClicked: GameMode.toggle()
+            }
+            QuickToggle {
                 // Lit while the microphone is live, like a hardware mute light.
                 icon: Audio.microphoneMuted ? "micOff" : "mic"
                 label: Audio.microphoneMuted ? "Mic off" : "Mic on"

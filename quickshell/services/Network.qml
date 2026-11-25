@@ -195,6 +195,13 @@ QtObject {
         relistLater.restart();
     }
 
+    // Deletes the saved profile, so the network asks for its password again.
+    function forget(network) {
+        Quickshell.execDetached(["nmcli", "connection", "delete", "id", network.ssid]);
+        recheck.restart();
+        relistLater.restart();
+    }
+
     property Process connector: Process {
         stderr: StdioCollector {
             id: connectErrors

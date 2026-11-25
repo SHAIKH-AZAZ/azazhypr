@@ -112,7 +112,7 @@ hl.config({
 		disable_splash_rendering = true,
 
 		-- vfr = true,
-		vrr = 2,
+		vrr = 0,
 
 		mouse_move_enables_dpms = true,
 

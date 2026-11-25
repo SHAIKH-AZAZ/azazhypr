@@ -61,7 +61,7 @@
   "soft_wrap": "editor_width",
   "cli_default_open_behavior": "existing_window",
   "terminal": {
-    "font_family": "JetBrainsMonoNL Nerd Font Mono"
+    "font_family": "JetBrainsMonoNL Nerd Font Propo"
   },
   "mouse_wheel_zoom": true,
   "session": {

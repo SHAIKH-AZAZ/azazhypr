@@ -17,7 +17,7 @@ x-scheme-handler/antigravity=antigravity.desktop
 image/jpeg=org.gnome.Loupe.desktop
 x-scheme-handler/mailspring=Mailspring.desktop
 x-scheme-handler/codex=chatgpt.desktop
-application/vnd.openxmlformats-officedocument.spreadsheetml.sheet=libreoffice-calc.desktop
+application/vnd.openxmlformats-officedocument.spreadsheetml.sheet=ai.storyteller.gridcraft.desktop
 x-scheme-handler/mailto=userapp-Thunderbird-DZX6U3.desktop
 x-scheme-handler/mid=userapp-Thunderbird-DZX6U3.desktop
 message/rfc822=userapp-Thunderbird-DZX6U3.desktop
@@ -26,14 +26,14 @@ x-scheme-handler/t3code=com.t3tools.T3Code.desktop
 
 [Added Associations]
 inode/directory=dev.zed.Zed.desktop;antigravity-ide.desktop;kiro.desktop;code.desktop;
-image/png=org.gnome.Loupe.desktop;nsxiv.desktop;swappy.desktop;
-application/pdf=firefox.desktop;org.gnome.Evince.desktop;com.google.Chrome.desktop;
+image/png=nsxiv.desktop;org.gnome.Loupe.desktop;swappy.desktop;
+application/pdf=org.gnome.Evince.desktop;firefox.desktop;com.google.Chrome.desktop;
 text/markdown=libreoffice-writer.desktop;
-text/csv=code.desktop;dev.zed.Zed.desktop;
+text/csv=ai.storyteller.gridcraft.desktop;libreoffice-calc.desktop;code.desktop;dev.zed.Zed.desktop;
 x-scheme-handler/tonsite=org.telegram.desktop.desktop;
 image/jpeg=nsxiv.desktop;swappy.desktop;org.gnome.Loupe.desktop;
 text/plain=org.gnome.TextEditor.desktop;
-application/vnd.openxmlformats-officedocument.spreadsheetml.sheet=libreoffice-calc.desktop;
+application/vnd.openxmlformats-officedocument.spreadsheetml.sheet=libreoffice-calc.desktop;ai.storyteller.gridcraft.desktop;
 x-scheme-handler/mailto=userapp-Thunderbird-DZX6U3.desktop;
 x-scheme-handler/mid=userapp-Thunderbird-DZX6U3.desktop;
 message/rfc822=userapp-Thunderbird-DZX6U3.desktop;

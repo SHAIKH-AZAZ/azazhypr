@@ -9,6 +9,7 @@ singleton CapsLock 1.0 CapsLock.qml
 singleton Claude 1.0 Claude.qml
 singleton Clipboard 1.0 Clipboard.qml
 singleton Downloads 1.0 Downloads.qml
+singleton GameMode 1.0 GameMode.qml
 singleton Hud 1.0 Hud.qml
 singleton IslandState 1.0 IslandState.qml
 singleton Lyrics 1.0 Lyrics.qml
