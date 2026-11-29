@@ -15,7 +15,14 @@
       "adaptive_sync": false,
       "custom_mode": false,
       "mirror": "",
-      "ten_bit": false,
+      "ten_bit": true,
+      "color_mode": "auto",
+      "sdr_brightness": 1.0,
+      "sdr_saturation": 1.0,
+      "primary": false,
+      "hdr_min_lum": 0.0,
+      "hdr_max_lum": 0.0,
+      "hdr_max_avg_lum": 0.0,
       "active": true
     }
   ],
@@ -24,7 +31,7 @@
     "snap-threshold": 10,
     "indicator-timeout": 500,
     "custom-mode": [],
-    "use-desc": false,
+    "use-desc": true,
     "confirm-timeout": 10,
     "profile-bound-wallpapers": true
   }

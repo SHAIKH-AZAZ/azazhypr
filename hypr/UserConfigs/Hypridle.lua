@@ -16,8 +16,8 @@ M.vars = {
 }
 
 M.general = {
-	-- runs hyprlock if it is not already running (always run on "loginctl lock-session")
-	{ "lock_cmd", "pidof hyprlock || hyprlock" },
+	-- locks with the quickshell lockscreen, falls back to hyprlock if qs is not running (always run on "loginctl lock-session")
+	{ "lock_cmd", "qs ipc call lock lock || (pidof hyprlock || hyprlock)" },
 	-- ensures the session is locked before going to sleep
 	{ "before_sleep_cmd", "loginctl lock-session" },
 	-- turn the screen back on after sleep (not strictly necessary, but just in case)

@@ -11,4 +11,7 @@ ShellRoot {
 
         delegate: IslandWindow {}
     }
+
+    // One instance for all screens: WlSessionLock makes a surface per screen.
+    LockWindow {}
 }
