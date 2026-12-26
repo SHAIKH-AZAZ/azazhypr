@@ -70,14 +70,14 @@ Item {
                 active: root.custom
                 sourceComponent: root.extra
             }
-            Text {
+            // Same size and weight as the island's clock; tabular digits so
+            // the bubble does not twitch as numbers change.
+            Label {
                 anchors.verticalCenter: parent.verticalCenter
                 visible: root.label !== ""
                 text: root.label
-                color: Theme.text
-                font.family: Theme.fontFamily
-                font.pixelSize: Theme.fontSmall
                 font.weight: Font.DemiBold
+                font.features: { "tnum": 1 }
             }
         }
 

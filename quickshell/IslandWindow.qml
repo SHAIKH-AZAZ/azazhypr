@@ -42,6 +42,8 @@ PanelWindow {
         Region { item: workspacesBubble.visible ? workspacesBubble : null }
         Region { item: statsBubble.visible ? statsBubble : null }
         Region { item: workspacePreview.visible ? workspacePreview : null }
+        Region { item: notificationsPanel.visible ? notificationsPanel : null }
+        Region { item: statsPanel.visible ? statsPanel : null }
     }
 
     // `open` follows the pointer with a short delay each way: brushing past
@@ -509,6 +511,7 @@ PanelWindow {
         tint: Notifications.doNotDisturb ? Theme.indigo : Theme.text
         label: Notifications.count > 99 ? "99+" : Notifications.count
         onClicked: IslandState.openRequested("notifications")
+        HoverHandler { id: statusHover }
     }
 
     // Far left: workspaces, the focused one a long pill, the others dots.
@@ -580,8 +583,28 @@ PanelWindow {
         shown: window.bubblesAllowed
         icon: "barChart"
         tint: SystemStats.cpu >= 80 ? Theme.red : Theme.cyan
-        label: Math.round(SystemStats.cpu) + "%  " + Math.round(SystemStats.memory) + "%"
+        label: Math.round(SystemStats.cpu) + "% · " + Math.round(SystemStats.memory) + "%"
         onClicked: IslandState.openRequested("stats")
+        HoverHandler { id: statsHover }
+    }
+
+    // Hovering the notification or stats bubble opens that tab right under
+    // the bubble instead of in the island.
+    BubblePanel {
+        id: notificationsPanel
+        file: "NotificationsTab.qml"
+        x: Math.max(8, Math.min(window.width - width - 8, statusBubble.x + statusBubble.width / 2 - width / 2))
+        y: Theme.topMargin + Theme.compactHeight + 8
+        anchorHovered: statusHover.hovered && statusBubble.shown
+        allowed: window.bubblesAllowed
+    }
+    BubblePanel {
+        id: statsPanel
+        file: "StatsTab.qml"
+        x: Math.max(8, Math.min(window.width - width - 8, statsBubble.x + statsBubble.width / 2 - width / 2))
+        y: Theme.topMargin + Theme.compactHeight + 8
+        anchorHovered: statsHover.hovered
+        allowed: window.bubblesAllowed
     }
 
     // A hovered clipboard image, previewed to the right of the island.
