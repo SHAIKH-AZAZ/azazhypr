@@ -7,7 +7,7 @@
   <property name="last-separator-position" type="int" value="170"/>
   <property name="last-show-hidden" type="bool" value="true"/>
   <property name="last-details-view-zoom-level" type="string" value="THUNAR_ZOOM_LEVEL_200_PERCENT"/>
-  <property name="last-details-view-column-widths" type="string" value="50,50,140,129,95,525,50,50,1373,50,50,76,50,154"/>
+  <property name="last-details-view-column-widths" type="string" value="50,50,141,129,95,237,50,50,1035,50,50,79,50,251"/>
   <property name="last-sort-column" type="string" value="THUNAR_COLUMN_DATE_MODIFIED"/>
   <property name="last-sort-order" type="string" value="GTK_SORT_DESCENDING"/>
   <property name="last-window-width" type="int" value="1920"/>

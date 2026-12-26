@@ -23,6 +23,7 @@ x-scheme-handler/mid=userapp-Thunderbird-DZX6U3.desktop
 message/rfc822=userapp-Thunderbird-DZX6U3.desktop
 x-scheme-handler/net.thunderbird=userapp-Thunderbird-NN1TU3.desktop
 x-scheme-handler/t3code=com.t3tools.T3Code.desktop
+application/har+json=dev.zed.Zed.desktop
 
 [Added Associations]
 inode/directory=dev.zed.Zed.desktop;antigravity-ide.desktop;kiro.desktop;code.desktop;
@@ -41,3 +42,4 @@ x-scheme-handler/net.thunderbird=userapp-Thunderbird-NN1TU3.desktop;
 video/matroska=org.gnome.Showtime.desktop;vlc.desktop;
 video/mp4=org.gnome.Showtime.desktop;
 x-scheme-handler/t3code=com.t3tools.T3Code.desktop;
+application/har+json=dev.zed.Zed.desktop;

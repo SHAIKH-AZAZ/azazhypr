@@ -99,3 +99,4 @@ alias q = exit
 alias cp = cp -i
 alias mv = mv -i
 alias rm = rm -i
+source "~/.cargo/env.nu"
