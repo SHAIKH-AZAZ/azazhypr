@@ -34,9 +34,17 @@ Item {
         dnd: { icon: "moon", color: Theme.indigo }
     })
     // Microphone and camera alerts change look with on/off (data.off).
-    readonly property var alertStyle: {
+    readonly property var alertStyle: styleFor(alert)
+    // Also used by the split bubble beside the island.
+    function styleFor(alert) {
         if (!alert)
             return { icon: "", color: Theme.text };
+        if (alert.kind === "notification")
+            return { icon: "bell", color: Theme.text };
+        if (alert.kind === "nowPlaying")
+            return { icon: "music", color: Theme.text };
+        if (alert.kind === "claude")
+            return { icon: "", color: Theme.claude };
         const off = alert.data.off === true;
         switch (alert.kind) {
         case "microphone":
@@ -68,7 +76,7 @@ Item {
         : Theme.green
     // The idle pill's width: just enough for the indicators, the clock and
     // the signal and battery side by side.
-    property real idleWidth: Math.max(Theme.idleWidth,
+    property real idleWidth: Math.max(0,
         indicators.x + indicators.width + clockLabel.width + 24 + status.width + 14)
     Behavior on idleWidth {
         NumberAnimation { duration: 420; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.springCurve }
@@ -118,31 +126,6 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             spacing: 9
 
-            // Workspaces: the focused one a long pill, the others dots.
-            Row {
-                anchors.verticalCenter: parent.verticalCenter
-                visible: !root.hasIndicators
-                spacing: 4
-
-                Repeater {
-                    model: Hyprland.workspaces.values.filter(workspace => workspace.id > 0).sort((a, b) => a.id - b.id)
-
-                    Rectangle {
-                        required property var modelData
-                        readonly property bool focused: Hyprland.focusedWorkspace === modelData
-
-                        anchors.verticalCenter: parent.verticalCenter
-                        width: focused ? 16 : 6
-                        height: 6
-                        radius: 3
-                        color: focused ? Theme.accent : Theme.textTertiary
-                        Behavior on width {
-                            NumberAnimation { duration: 320; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.springCurve }
-                        }
-                        Behavior on color { ColorAnimation { duration: Theme.fadeDuration } }
-                    }
-                }
-            }
             // Music playing; takes the date's place. The note sways to a beat
             // and a small equaliser bounces beside it.
             Row {

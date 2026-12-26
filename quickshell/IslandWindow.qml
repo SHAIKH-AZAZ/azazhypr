@@ -35,7 +35,14 @@ PanelWindow {
     WlrLayershell.namespace: "latto-island"
     WlrLayershell.layer: WlrLayer.Overlay
     // While hidden the island takes no input, so clicks reach the fullscreen app.
-    mask: Region { item: window.mode === "hidden" ? null : pill }
+    mask: Region {
+        item: window.mode === "hidden" ? null : pill
+        Region { item: splitBubble.visible ? splitBubble : null }
+        Region { item: statusBubble.visible ? statusBubble : null }
+        Region { item: workspacesBubble.visible ? workspacesBubble : null }
+        Region { item: statsBubble.visible ? statsBubble : null }
+        Region { item: workspacePreview.visible ? workspacePreview : null }
+    }
 
     // `open` follows the pointer with a short delay each way: brushing past
     // does not open the island, and leaving it always closes it.
@@ -466,6 +473,115 @@ PanelWindow {
             visible: opacity > 0
             enabled: window.expanded
         }
+    }
+
+    // Split island: the bubbles beside the pill. They only show while the
+    // pill is collapsed, and tuck back into it when it opens or hides.
+    readonly property bool bubblesAllowed: mode === "idle" || mode === "media" || mode === "alert" || mode === "claude"
+
+    // Right: the runner-up activity, or the music still playing under an alert.
+    readonly property var splitEntry: Activities.secondary
+    readonly property bool splitMedia: !splitEntry && Media.playing && (mode === "alert" || mode === "claude")
+    readonly property var splitStyle: splitMedia ? { icon: "music", color: Theme.text } : compact.styleFor(splitEntry)
+    readonly property var splitTabs: ({ nowPlaying: "media", notification: "notifications", pomodoro: "timers", timerDone: "timers" })
+
+    SideBubble {
+        id: splitBubble
+        anchors.left: pill.right
+        anchors.leftMargin: 8
+        y: Theme.topMargin
+        transformOrigin: Item.Left
+        shown: window.bubblesAllowed && (!!window.splitEntry || window.splitMedia)
+        icon: window.splitStyle.icon
+        tint: window.splitStyle.color
+        onClicked: IslandState.openRequested(window.splitMedia ? "media" : (window.splitTabs[window.splitEntry.kind] ?? ""))
+    }
+
+    // Left: unread notifications, indigo while Do Not Disturb is on.
+    SideBubble {
+        id: statusBubble
+        anchors.right: pill.left
+        anchors.rightMargin: 8
+        y: Theme.topMargin
+        transformOrigin: Item.Right
+        shown: window.bubblesAllowed && Notifications.count > 0
+        icon: Notifications.doNotDisturb ? "moon" : "bell"
+        tint: Notifications.doNotDisturb ? Theme.indigo : Theme.text
+        label: Notifications.count > 99 ? "99+" : Notifications.count
+        onClicked: IslandState.openRequested("notifications")
+    }
+
+    // Far left: workspaces, the focused one a long pill, the others dots.
+    // Clicking a dot switches to it.
+    SideBubble {
+        id: workspacesBubble
+        anchors.right: statusBubble.visible ? statusBubble.left : pill.left
+        anchors.rightMargin: 8
+        y: Theme.topMargin
+        transformOrigin: Item.Right
+        shown: window.bubblesAllowed
+        HoverHandler { id: workspacesHover }
+        extra: Row {
+            spacing: 4
+            Repeater {
+                model: Hyprland.workspaces.values.filter(workspace => workspace.id > 0).sort((a, b) => a.id - b.id)
+
+                Item {
+                    required property var modelData
+                    readonly property bool focused: Hyprland.focusedWorkspace === modelData
+                    width: dot.width
+                    height: Theme.compactHeight
+
+                    Rectangle {
+                        id: dot
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: parent.focused ? 16 : 6
+                        height: 6
+                        radius: 3
+                        color: parent.focused ? Theme.accent : Theme.textTertiary
+                        Behavior on width { NumberAnimation { duration: 320; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.springCurve } }
+                        Behavior on color { ColorAnimation { duration: Theme.fadeDuration } }
+                    }
+                    TapHandler {
+                        margin: 2
+                        onTapped: parent.modelData.activate()
+                    }
+                }
+            }
+        }
+    }
+
+    // Hovering the workspaces bubble shows live previews under it. The
+    // pointer can travel from the bubble to the previews without closing them.
+    readonly property bool previewHovered: workspacesHover.hovered || workspacePreview.hovered
+    property bool previewOpen: false
+    onPreviewHoveredChanged: {
+        if (previewHovered) { previewClose.stop(); previewOpenTimer.restart(); }
+        else { previewOpenTimer.stop(); previewClose.restart(); }
+    }
+    onBubblesAllowedChanged: if (!bubblesAllowed) previewOpen = false
+    Timer { id: previewOpenTimer; interval: 250; onTriggered: window.previewOpen = window.bubblesAllowed }
+    Timer { id: previewClose; interval: Theme.hoverCloseDelay; onTriggered: window.previewOpen = false }
+
+    WorkspacePreview {
+        id: workspacePreview
+        x: Math.max(8, (window.width - width) / 2)
+        y: Theme.topMargin + Theme.compactHeight + 8
+        shown: window.previewOpen
+    }
+
+    // Far right: CPU and memory at a glance; opens the Stats tab.
+    SideBubble {
+        id: statsBubble
+        anchors.left: splitBubble.visible ? splitBubble.right : pill.right
+        anchors.leftMargin: 8
+        y: Theme.topMargin
+        transformOrigin: Item.Left
+        shown: window.bubblesAllowed
+        icon: "barChart"
+        tint: SystemStats.cpu >= 80 ? Theme.red : Theme.cyan
+        label: Math.round(SystemStats.cpu) + "%  " + Math.round(SystemStats.memory) + "%"
+        onClicked: IslandState.openRequested("stats")
     }
 
     // A hovered clipboard image, previewed to the right of the island.

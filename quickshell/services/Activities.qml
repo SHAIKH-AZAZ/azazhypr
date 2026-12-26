@@ -23,6 +23,20 @@ QtObject {
         return best;
     }
 
+    // The runner-up, shown in the split bubble beside the island while
+    // `current` holds the pill.
+    readonly property var secondary: {
+        const now = Date.now();
+        let best = null;
+        for (const entry of entries) {
+            if (entry === current || (entry.expiresAt > 0 && entry.expiresAt <= now))
+                continue;
+            if (!best || entry.priority > best.priority)
+                best = entry;
+        }
+        return best;
+    }
+
     function show(kind, priority, data, durationMs) {
         const expiresAt = durationMs > 0 ? Date.now() + durationMs : 0;
         const others = entries.filter(entry => entry.kind !== kind);
