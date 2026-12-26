@@ -32,7 +32,9 @@ QtObject {
         "awk '/^MemTotal/{t=$2} /^MemAvailable/{a=$2} END{print \"mem\", t, a}' /proc/meminfo",
         "awk 'NR>2{sub(\":\", \" \"); if($1!=\"lo\"){rx+=$2; tx+=$10}} END{print \"net\", rx, tx}' /proc/net/dev",
         "df -Pk / | awk 'NR==2{print \"disk\", $3, $2}'",
-        "echo temp $(cat /sys/class/thermal/thermal_zone0/temp 2>/dev/null || echo 0)"
+        // CPU package temperature from coretemp (Intel) or k10temp (AMD);
+        // thermal_zone0 is often the ACPI board sensor, kept only as a fallback.
+        "t=$(for h in /sys/class/hwmon/hwmon*; do case \"$(cat $h/name)\" in coretemp|k10temp|zenpower) cat $h/temp1_input; break;; esac; done); echo temp ${t:-$(cat /sys/class/thermal/thermal_zone0/temp 2>/dev/null || echo 0)}"
     ].join("; ")
 
     property var previous: null
