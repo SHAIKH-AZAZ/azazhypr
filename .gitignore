@@ -1,93 +1,36 @@
-Antigravity
-Antigravity IDE
-BraveSoftware/Brave-Browser
-chromium
-chromium-headless
-Claude
-Code-OSS
-Codex
-Electron
-swappy-backup-back-up_0424_2149
-swaync-backup-back-up_0310_1535
-qt5ct-backup-back-up_0424_2149
-user-share
-google-chrome-for-testing
-google-chrome-beta
-BraveSoftware
-menus
-
-nextjs-nodejs
-kilo
-.agents
-.claude
-.codex
-Code
-JetBrains
-kitty-backup-back-up_0310_1535
-google-chrome
-Kvantum-backup-back-up_0424_2149
-NativeMessagingHosts
-glow
-gh
-Code - OSS
-mimocode
-firefox
-opencode
-Code - OSS
-com.github.githubapp
-create-next-app-nodejs
-
-# --- allowlist: ignore everything except below ---
+# Whitelist: ignore everything, then allow only the Hyprland rice.
+# To track another config, add a `!/<name>/` line below.
 /*
 !/.gitignore
-!/kitty
-!/nvim
-!/tmux
-!/hypr
-!/wallust
-!/waybar
-!/rofi
-!/swaync
-!/wlogout
-!/fastfetch
-!/cava
-!/btop
-!/fish
-!/nushell
-!/zshrc.d
+
+# Hyprland + shell
+!/hypr/
+!/quickshell/
+!/waybar/
+!/rofi/
+!/swaync/
+!/wlogout/
+!/nwg-displays/
+
+# Theming
+!/wallust/
+!/matugen/
+!/gtk-3.0/
+!/gtk-4.0/
+!/qt5ct/
+!/qt6ct/
+!/Kvantum/
+!/nwg-look/
+
+# Terminal look
+!/kitty/
+!/ghostty/
+!/cava/
+!/fastfetch/
+!/btop/
 !/starship.toml
-!/ghostty
-!/wezterm
-!/foot
-!/fuzzel
-!/helix
-!/zed
-!/quickshell
-!/noctalia
-!/niri
-!/matugen
-!/wayle
-!/gtk-3.0
-!/gtk-4.0
-!/gtkrc
-!/gtkrc-2.0
-!/qt5ct
-!/qt6ct
-!/Kvantum
-!/xsettingsd
-!/lazygit
-!/mpv
-!/htop
-!/swappy
-!/spicetify
-!/kde-material-you-colors
-!/illogical-impulse
-!/nwg-look
-!/nwg-displays
-!/fontconfig
-!/mimeapps.list
-!/user-dirs.dirs
-# backups/junk inside allowlisted dirs
+
+# Junk inside allowed folders
+*-backup-*
 *.bak
-*.backup
-*-backup-back-up_*
+quickshell/qml_color.json
