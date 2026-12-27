@@ -37,13 +37,10 @@ PanelWindow {
     // While hidden the island takes no input, so clicks reach the fullscreen app.
     mask: Region {
         item: window.mode === "hidden" ? null : pill
-        Region { item: splitBubble.visible ? splitBubble : null }
-        Region { item: statusBubble.visible ? statusBubble : null }
-        Region { item: workspacesBubble.visible ? workspacesBubble : null }
-        Region { item: statsBubble.visible ? statsBubble : null }
-        Region { item: workspacePreview.visible ? workspacePreview : null }
-        Region { item: notificationsPanel.visible ? notificationsPanel : null }
-        Region { item: statsPanel.visible ? statsPanel : null }
+        Region { item: splitBubble.visible ? splitBubble.surface : null }
+        Region { item: statusBubble.visible ? statusBubble.surface : null }
+        Region { item: workspacesBubble.visible ? workspacesBubble.surface : null }
+        Region { item: statsBubble.visible ? statsBubble.surface : null }
     }
 
     // `open` follows the pointer with a short delay each way: brushing past
@@ -147,6 +144,11 @@ PanelWindow {
         anchors.top: parent.top
         anchors.topMargin: Theme.topMargin
         anchors.horizontalCenter: parent.horizontalCenter
+        // While a side bubble is open the whole row (bubbles + pill) is
+        // centred instead of the pill, so the open panel pushes the others
+        // aside without running off screen.
+        anchors.horizontalCenterOffset: (window.sideWidth(workspacesBubble) + window.sideWidth(statusBubble)
+            - window.sideWidth(splitBubble) - window.sideWidth(statsBubble)) / 2 * window.bubbleOpenness
         transformOrigin: Item.Top
 
         width: Theme.idleWidth
@@ -477,9 +479,13 @@ PanelWindow {
         }
     }
 
-    // Split island: the bubbles beside the pill. They only show while the
-    // pill is collapsed, and tuck back into it when it opens or hides.
-    readonly property bool bubblesAllowed: mode === "idle" || mode === "media" || mode === "alert" || mode === "claude"
+    function sideWidth(bubble) { return bubble.visible ? bubble.width + 8 : 0; }
+    readonly property real bubbleOpenness: Math.min(1, Math.max(workspacesBubble.progress, statusBubble.progress, splitBubble.progress, statsBubble.progress))
+
+    // Split island: the bubbles beside the pill. They stay out while the pill
+    // opens (anchored to its sides, they slide aside as it grows) and tuck
+    // back into it only when the island hides.
+    readonly property bool bubblesAllowed: mode !== "hidden"
 
     // Right: the runner-up activity, or the music still playing under an alert.
     readonly property var splitEntry: Activities.secondary
@@ -511,7 +517,12 @@ PanelWindow {
         tint: Notifications.doNotDisturb ? Theme.indigo : Theme.text
         label: Notifications.count > 99 ? "99+" : Notifications.count
         onClicked: IslandState.openRequested("notifications")
-        HoverHandler { id: statusHover }
+        // Hover grows the bubble into the Notifications tab.
+        panel: Item {
+            implicitWidth: Theme.expandedWidth - 2 * Theme.padding
+            implicitHeight: Theme.expandedHeight - 2 * Theme.padding - 46
+            Loader { anchors.fill: parent; source: "components/tabs/NotificationsTab.qml" }
+        }
     }
 
     // Far left: workspaces, the focused one a long pill, the others dots.
@@ -523,7 +534,10 @@ PanelWindow {
         y: Theme.topMargin
         transformOrigin: Item.Right
         shown: window.bubblesAllowed
-        HoverHandler { id: workspacesHover }
+        // Hover grows the bubble into live previews, centred on screen.
+        panel: WorkspacePreview {}
+        panelPadding: 12
+        panelRadius: Theme.cardRadius + 12
         extra: Row {
             spacing: 4
             Repeater {
@@ -554,25 +568,6 @@ PanelWindow {
         }
     }
 
-    // Hovering the workspaces bubble shows live previews under it. The
-    // pointer can travel from the bubble to the previews without closing them.
-    readonly property bool previewHovered: workspacesHover.hovered || workspacePreview.hovered
-    property bool previewOpen: false
-    onPreviewHoveredChanged: {
-        if (previewHovered) { previewClose.stop(); previewOpenTimer.restart(); }
-        else { previewOpenTimer.stop(); previewClose.restart(); }
-    }
-    onBubblesAllowedChanged: if (!bubblesAllowed) previewOpen = false
-    Timer { id: previewOpenTimer; interval: 250; onTriggered: window.previewOpen = window.bubblesAllowed }
-    Timer { id: previewClose; interval: Theme.hoverCloseDelay; onTriggered: window.previewOpen = false }
-
-    WorkspacePreview {
-        id: workspacePreview
-        x: Math.max(8, (window.width - width) / 2)
-        y: Theme.topMargin + Theme.compactHeight + 8
-        shown: window.previewOpen
-    }
-
     // Far right: CPU and memory at a glance; opens the Stats tab.
     SideBubble {
         id: statsBubble
@@ -585,26 +580,12 @@ PanelWindow {
         tint: SystemStats.cpu >= 80 ? Theme.red : Theme.cyan
         label: Math.round(SystemStats.cpu) + "% · " + Math.round(SystemStats.memory) + "%"
         onClicked: IslandState.openRequested("stats")
-        HoverHandler { id: statsHover }
-    }
-
-    // Hovering the notification or stats bubble opens that tab right under
-    // the bubble instead of in the island.
-    BubblePanel {
-        id: notificationsPanel
-        file: "NotificationsTab.qml"
-        x: Math.max(8, Math.min(window.width - width - 8, statusBubble.x + statusBubble.width / 2 - width / 2))
-        y: Theme.topMargin + Theme.compactHeight + 8
-        anchorHovered: statusHover.hovered && statusBubble.shown
-        allowed: window.bubblesAllowed
-    }
-    BubblePanel {
-        id: statsPanel
-        file: "StatsTab.qml"
-        x: Math.max(8, Math.min(window.width - width - 8, statsBubble.x + statsBubble.width / 2 - width / 2))
-        y: Theme.topMargin + Theme.compactHeight + 8
-        anchorHovered: statsHover.hovered
-        allowed: window.bubblesAllowed
+        // Hover grows the bubble into the Stats tab.
+        panel: Item {
+            implicitWidth: Theme.expandedWidth - 2 * Theme.padding
+            implicitHeight: Theme.expandedHeight - 2 * Theme.padding - 46
+            Loader { anchors.fill: parent; source: "components/tabs/StatsTab.qml" }
+        }
     }
 
     // A hovered clipboard image, previewed to the right of the island.
